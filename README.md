@@ -37,32 +37,30 @@ Versão em PDF (vetorial): [docs/modelo_fisico.pdf](docs/modelo_fisico.pdf)
 ## Estrutura do repositório
 
 ```
-scripts/01_ddl.sql                      criação do banco e das 14 tabelas (PK, FK, CHECK, DEFAULT)
-ddl/funcoes/                            fn_status_acesso
-ddl/gatilhos/                           tg_manutencao_atualiza_equipamento
-ddl/procedimentos-armazenados/          sp_gerar_mensalidades, sp_taxa_cancelamento_plano
-ddl/indices/indices_perguntas.sql       índices nonclustered das perguntas de negócio
-dml/popula_tabelas_dados_teste.sql      carga de dados de teste (20+ linhas por tabela)
-dml/*.sql                               exemplos de uso da procedure e da trigger
-consultas/pergunta1.sql ... 6.sql       perguntas de negócio
-crud/                                   aplicação CRUD em Python (tabela plano)
-docs/                                   modelo físico, dicionário de dados e justificativas
-planos_execucao/                        prints dos planos de execução
+sql/                        scripts do banco, numerados na ordem de execução
+  00_executa_tudo.sql         recria o banco e roda do 01 ao 07 de uma vez (SQLCMD Mode)
+  01_ddl.sql                  criação do banco e das 14 tabelas (PK, FK, CHECK, DEFAULT)
+  02_fn_status_acesso.sql     function
+  03_tg_manutencao_...sql     trigger
+  04_sp_gerar_mensalidades.sql      stored procedure
+  05_sp_taxa_cancelamento_plano.sql stored procedure
+  06_indices.sql              índices nonclustered das perguntas de negócio
+  07_dml_carga_dados.sql      carga de dados de teste (20+ linhas por tabela)
+  08_exemplo_sp_...sql        exemplo de uso da procedure (com ROLLBACK)
+  09_exemplo_trigger_...sql   exemplo de uso da trigger (com ROLLBACK)
+consultas/                  perguntas de negócio (pergunta1.sql a pergunta6.sql)
+crud/                       aplicação CRUD em Python (tabela plano)
+docs/                       modelo físico, dicionário de dados e justificativas
+planos_execucao/            prints dos planos de execução
 ```
 
 ## Como executar
 
-No SSMS, execute nesta ordem:
+**Opção 1: um arquivo por vez (para a apresentação).** No SSMS, abra a pasta `sql/` e execute os arquivos **na ordem dos números, de 01 a 07**. Depois rode as consultas da pasta `consultas/`, com **Include Actual Execution Plan** (Ctrl + M) ativado para ver o plano.
 
-1. `scripts/01_ddl.sql`
-2. `ddl/funcoes/fn_status_acesso.sql`
-3. `ddl/gatilhos/tg_manutencao_atualiza_equipamento.sql`
-4. `ddl/procedimentos-armazenados/sp_gerar_mensalidades.sql` e `sp_taxa_cancelamento_plano.sql`
-5. `ddl/indices/indices_perguntas.sql`
-6. `dml/popula_tabelas_dados_teste.sql`
-7. `consultas/pergunta1.sql` a `pergunta6.sql`. Ative **Include Actual Execution Plan** (Ctrl + M) para ver o plano.
+**Opção 2: tudo de uma vez.** Abra `sql/00_executa_tudo.sql`, ative **Query → SQLCMD Mode**, ajuste o caminho da pasta na linha `:setvar` e execute. O script apaga e recria o banco e roda do 01 ao 07.
 
-Para recomeçar do zero: `USE master; DROP DATABASE futurefit;` e execute tudo novamente.
+Para recomeçar do zero manualmente: `USE master; DROP DATABASE futurefit;` e execute de novo a partir do 01.
 
 ## Perguntas de negócio
 
