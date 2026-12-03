@@ -1,0 +1,54 @@
+Plano de execucao REAL (SET STATISTICS XML ON) - pergunta2
+Gerado no SQL Server 2022 apos rodar os scripts da pasta sql/ (carga de dados incluida).
+O arquivo .sqlplan de mesmo nome abre o plano grafico no SSMS (File > Open).
+Formato: operador fisico (operador logico) OBJECT:tabela.indice SEEK:(chaves do indice usadas) [linhas estimadas / reais]
+
+======================================================================
+Instrucao: WITH assinaturas_periodo AS ( SELECT a.cd_plano, a.st_assinatura, a.vl_mensal_contratado FROM assinatura a WHERE a.dt_inicio BETWEEN @dt_inicio AND @dt_fim ), -- 2) Totais por plano resumo AS ( SELECT pl.cd_plano, pl.nm_plano, pl.qt_duracao_meses, COUNT(*) AS qt_assinaturas, SUM(CASE WHEN ap.st_assi...
+----------------------------------------------------------------------
+|--Compute Scalar  [linhas est=20]
+   |--Sort  [linhas est=20 real=20]
+      |--Sequence Project (Compute Scalar)  [linhas est=20 real=20]
+         |--Segment  [linhas est=20 real=20]
+            |--Segment  [linhas est=20 real=20]
+               |--Nested Loops (Inner Join)  [linhas est=20 real=20]
+                  |--Table Spool (Lazy Spool)  [linhas est=1 real=2]
+                     |--Segment  [linhas est=20 real=20]
+                        |--Sort  [linhas est=20 real=20]
+                           |--Compute Scalar  [linhas est=20]
+                              |--Nested Loops (Inner Join)  [linhas est=20 real=20]
+                                 |--Compute Scalar  [linhas est=20]
+                                    |--Stream Aggregate (Aggregate)  [linhas est=20 real=20]
+                                       |--Sort  [linhas est=139 real=139]
+                                          |--Compute Scalar  [linhas est=139]
+                                             |--Index Seek OBJECT:assinatura.ix_assinatura_dt_inicio SEEK:(dt_inicio >= @dt_inicio AND dt_inicio <= @dt_fim)  [linhas est=139 real=139]
+                                 |--Clustered Index Seek OBJECT:plano.pk_plano SEEK:(cd_plano = assinatura.cd_plano as a.cd_plano)  [linhas est=1 real=20]
+                  |--Nested Loops (Inner Join)  [linhas est=20 real=20]
+                     |--Compute Scalar  [linhas est=1]
+                        |--Stream Aggregate (Aggregate)  [linhas est=1 real=1]
+                           |--Table Spool (Lazy Spool)  [linhas est=20 real=20]
+                     |--Table Spool (Lazy Spool)  [linhas est=20 real=20]
+
+======================================================================
+Indices acessados (operador: tabela.indice e chaves usadas no seek):
+  - Index Seek: assinatura.ix_assinatura_dt_inicio SEEK:(dt_inicio >= @dt_inicio AND dt_inicio <= @dt_fim)
+  - Clustered Index Seek: plano.pk_plano SEEK:(cd_plano = assinatura.cd_plano as a.cd_plano)
+
+Resultado (ate 15 linhas):
+cd_plano | nm_plano | qt_duracao_meses | qt_assinaturas | qt_canceladas | qt_finalizadas | qt_vigentes | pc_cancelamento | pc_dos_cancelamentos | vl_mensal_perdido | nr_ranking
+16 | Familia Anual | 12 | 2 | 1 | 0 | 1 | 50.00 | 16.67 | 103.41 | 1
+12 | Anual Premium | 12 | 3 | 1 | 0 | 2 | 33.33 | 16.67 | 179.90 | 2
+10 | Anual Basico | 12 | 7 | 2 | 0 | 5 | 28.57 | 33.33 | 170.81 | 3
+11 | Anual Completo | 12 | 9 | 1 | 6 | 2 | 11.11 | 16.67 | 129.90 | 4
+4 | Trimestral Basico | 3 | 11 | 1 | 7 | 3 | 9.09 | 16.67 | 109.90 | 5
+1 | Mensal Basico | 1 | 23 | 0 | 21 | 2 | 0.00 | 0.00 | 0.00 | 6
+2 | Mensal Completo | 1 | 13 | 0 | 13 | 0 | 0.00 | 0.00 | 0.00 | 6
+8 | Semestral Completo | 6 | 11 | 0 | 10 | 1 | 0.00 | 0.00 | 0.00 | 6
+13 | Universitario Mensal | 1 | 10 | 0 | 9 | 1 | 0.00 | 0.00 | 0.00 | 6
+14 | Universitario Semestral | 6 | 7 | 0 | 4 | 3 | 0.00 | 0.00 | 0.00 | 6
+3 | Mensal Premium | 1 | 7 | 0 | 6 | 1 | 0.00 | 0.00 | 0.00 | 6
+5 | Trimestral Completo | 3 | 6 | 0 | 5 | 1 | 0.00 | 0.00 | 0.00 | 6
+18 | Funcional Mensal | 1 | 6 | 0 | 6 | 0 | 0.00 | 0.00 | 0.00 | 6
+7 | Semestral Basico | 6 | 6 | 0 | 3 | 3 | 0.00 | 0.00 | 0.00 | 6
+6 | Trimestral Premium | 3 | 4 | 0 | 4 | 0 | 0.00 | 0.00 | 0.00 | 6
+(20 linhas no total)

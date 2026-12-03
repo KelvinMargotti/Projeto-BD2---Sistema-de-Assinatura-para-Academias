@@ -1,0 +1,73 @@
+Plano de execucao REAL (SET STATISTICS XML ON) - pergunta3
+Gerado no SQL Server 2022 apos rodar os scripts da pasta sql/ (carga de dados incluida).
+O arquivo .sqlplan de mesmo nome abre o plano grafico no SSMS (File > Open).
+Formato: operador fisico (operador logico) OBJECT:tabela.indice SEEK:(chaves do indice usadas) [linhas estimadas / reais]
+
+======================================================================
+Instrucao: WITH receita_mes_tipo AS ( SELECT DATEFROMPARTS(YEAR(p.dt_pagamento), MONTH(p.dt_pagamento), 1) AS dt_mes, fp.tp_forma_pagamento, COUNT(*) AS qt_pagamentos, SUM(p.vl_pago) AS vl_recebido, SUM(p.vl_pago * (1 - fp.pc_taxa / 100.0)) AS vl_liquido FROM dbo.pagamento p INNER JOIN dbo.forma_pagamento fp O...
+----------------------------------------------------------------------
+|--Compute Scalar  [linhas est=13]
+   |--Sort  [linhas est=13 real=78]
+      |--Compute Scalar  [linhas est=13]
+         |--Stream Aggregate (Aggregate)  [linhas est=13 real=78]
+            |--Window Spool  [linhas est=26 real=156]
+               |--Segment  [linhas est=13 real=78]
+                  |--Sequence Project (Compute Scalar)  [linhas est=13 real=78]
+                     |--Segment  [linhas est=13 real=78]
+                        |--Sort  [linhas est=13 real=78]
+                           |--Nested Loops (Inner Join)  [linhas est=13 real=78]
+                              |--Table Spool (Lazy Spool)  [linhas est=4 real=13]
+                                 |--Segment  [linhas est=13 real=78]
+                                    |--Compute Scalar  [linhas est=13]
+                                       |--Stream Aggregate (Aggregate)  [linhas est=13 real=78]
+                                          |--Sort  [linhas est=13 real=340]
+                                             |--Hash Match (Inner Join)  [linhas est=13 real=340]
+                                                |--Stream Aggregate (Aggregate)  [linhas est=58 real=12]
+                                                   |--Window Spool  [linhas est=116 real=23]
+                                                      |--Segment  [linhas est=58 real=12]
+                                                         |--Compute Scalar  [linhas est=58]
+                                                            |--Sequence Project (Compute Scalar)  [linhas est=58 real=12]
+                                                               |--Segment  [linhas est=58 real=12]
+                                                                  |--Compute Scalar  [linhas est=58]
+                                                                     |--Stream Aggregate (Aggregate)  [linhas est=58 real=12]
+                                                                        |--Compute Scalar  [linhas est=74]
+                                                                           |--Stream Aggregate (Aggregate)  [linhas est=74 real=78]
+                                                                              |--Sort  [linhas est=75 real=340]
+                                                                                 |--Nested Loops (Inner Join)  [linhas est=75 real=340]
+                                                                                    |--Compute Scalar  [linhas est=94]
+                                                                                       |--Index Seek OBJECT:pagamento.ix_pagamento_st_dt_pagamento SEEK:(st_pagamento = 'G' AND dt_pagamento >= @dt_inicio AND dt_pagamento < datefromparts(datepart(year,@dt_fim),datepart(month,@dt_fim),(1)))  [linhas est=94 real=340]
+                                                                                    |--Clustered Index Seek OBJECT:forma_pagamento.pk_forma_pagamento SEEK:(cd_forma_pagamento = pagamento.cd_forma_pagamento as p.cd_forma_pagamento)  [linhas est=1 real=340]
+                                                |--Compute Scalar  [linhas est=75]
+                                                   |--Nested Loops (Inner Join)  [linhas est=75 real=340]
+                                                      |--Compute Scalar  [linhas est=94]
+                                                         |--Index Seek OBJECT:pagamento.ix_pagamento_st_dt_pagamento SEEK:(st_pagamento = 'G' AND dt_pagamento >= @dt_inicio AND dt_pagamento < datefromparts(datepart(year,@dt_fim),datepart(month,@dt_fim),(1)))  [linhas est=94 real=340]
+                                                      |--Clustered Index Seek OBJECT:forma_pagamento.pk_forma_pagamento SEEK:(cd_forma_pagamento = pagamento.cd_forma_pagamento as p.cd_forma_pagamento)  [linhas est=1 real=340]
+                              |--Nested Loops (Inner Join)  [linhas est=4 real=78]
+                                 |--Compute Scalar  [linhas est=1]
+                                    |--Stream Aggregate (Aggregate)  [linhas est=1 real=12]
+                                       |--Table Spool (Lazy Spool)  [linhas est=4 real=78]
+                                 |--Table Spool (Lazy Spool)  [linhas est=4 real=78]
+
+======================================================================
+Indices acessados (operador: tabela.indice e chaves usadas no seek):
+  - Index Seek: pagamento.ix_pagamento_st_dt_pagamento SEEK:(st_pagamento = 'G' AND dt_pagamento >= @dt_inicio AND dt_pagamento < datefromparts(datepart(year,@dt_fim),datepart(month,@dt_fim),(1)))
+  - Clustered Index Seek: forma_pagamento.pk_forma_pagamento SEEK:(cd_forma_pagamento = pagamento.cd_forma_pagamento as p.cd_forma_pagamento)
+
+Resultado (ate 15 linhas):
+ds_mes | ds_tipo_pagamento | qt_pagamentos | vl_recebido | vl_liquido | pc_do_mes | vl_recebido_mes | pc_variacao_mes_anterior | vl_acumulado_tipo
+2025-12 | Credito | 7 | 874.72 | 843.68 | 35.86 | 2439.14 | NULL | 874.72
+2025-12 | Debito | 4 | 608.61 | 599.12 | 24.95 | 2439.14 | NULL | 608.61
+2025-12 | Pix | 5 | 560.20 | 560.20 | 22.97 | 2439.14 | NULL | 560.20
+2025-12 | Debito automatico | 2 | 204.80 | 203.78 | 8.40 | 2439.14 | NULL | 204.80
+2025-12 | Carteira digital | 2 | 190.81 | 183.60 | 7.82 | 2439.14 | NULL | 190.81
+2026-01 | Credito | 17 | 2179.21 | 2103.16 | 55.34 | 3937.74 | 61.44 | 3053.93
+2026-01 | Pix | 5 | 579.51 | 578.62 | 14.72 | 3937.74 | 61.44 | 1139.71
+2026-01 | Debito automatico | 4 | 438.40 | 436.21 | 11.13 | 3937.74 | 61.44 | 643.20
+2026-01 | Boleto | 2 | 265.00 | 259.73 | 6.73 | 3937.74 | 61.44 | 265.00
+2026-01 | Carteira digital | 2 | 190.81 | 183.60 | 4.85 | 3937.74 | 61.44 | 381.62
+2026-01 | Debito | 1 | 149.90 | 147.67 | 3.81 | 3937.74 | 61.44 | 758.51
+2026-01 | Dinheiro | 1 | 134.91 | 134.91 | 3.43 | 3937.74 | 61.44 | 134.91
+2026-02 | Credito | 11 | 1334.00 | 1287.17 | 42.36 | 3149.23 | -20.02 | 4387.93
+2026-02 | Pix | 6 | 791.41 | 791.41 | 25.13 | 3149.23 | -20.02 | 1931.12
+2026-02 | Carteira digital | 3 | 348.72 | 334.42 | 11.07 | 3149.23 | -20.02 | 730.34
+(78 linhas no total)

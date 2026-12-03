@@ -1,0 +1,55 @@
+Plano de execucao REAL (SET STATISTICS XML ON) - pergunta4
+Gerado no SQL Server 2022 apos rodar os scripts da pasta sql/ (carga de dados incluida).
+O arquivo .sqlplan de mesmo nome abre o plano grafico no SSMS (File > Open).
+Formato: operador fisico (operador logico) OBJECT:tabela.indice SEEK:(chaves do indice usadas) [linhas estimadas / reais]
+
+======================================================================
+Instrucao: WITH custo_equipamento AS ( SELECT m.cd_equipamento, COUNT(*) AS qt_manutencoes, SUM(CASE WHEN m.tp_manutencao = 'C' THEN 1 ELSE 0 END) AS qt_corretivas, SUM(m.vl_custo) AS vl_custo_total, SUM(CASE WHEN m.tp_manutencao = 'C' THEN m.vl_custo ELSE 0 END) AS vl_custo_corretivo FROM dbo.manutencao_equip...
+----------------------------------------------------------------------
+|--Sort  [linhas est=5 real=11]
+   |--Compute Scalar  [linhas est=5]
+      |--Compute Scalar  [linhas est=5]
+         |--Stream Aggregate (Aggregate)  [linhas est=5 real=11]
+            |--Window Spool  [linhas est=10 real=22]
+               |--Segment  [linhas est=5 real=11]
+                  |--Sequence Project (Compute Scalar)  [linhas est=5 real=11]
+                     |--Segment  [linhas est=5 real=11]
+                        |--Nested Loops (Inner Join)  [linhas est=5 real=11]
+                           |--Table Spool (Lazy Spool)  [linhas est=1 real=2]
+                              |--Segment  [linhas est=5 real=11]
+                                 |--Sequence Project (Compute Scalar)  [linhas est=5 real=11]
+                                    |--Segment  [linhas est=5 real=11]
+                                       |--Segment  [linhas est=5 real=11]
+                                          |--Nested Loops (Inner Join)  [linhas est=5 real=11]
+                                             |--Sort  [linhas est=5 real=11]
+                                                |--Compute Scalar  [linhas est=5]
+                                                   |--Stream Aggregate (Aggregate)  [linhas est=5 real=11]
+                                                      |--Sort  [linhas est=6 real=16]
+                                                         |--Compute Scalar  [linhas est=6]
+                                                            |--Index Seek OBJECT:manutencao_equipamento.ix_manutencao_dt SEEK:(dt_manutencao >= @dt_inicio AND dt_manutencao <= @dt_fim)  [linhas est=6 real=16]
+                                             |--Clustered Index Seek OBJECT:equipamento.pk_equipamento SEEK:(cd_equipamento = manutencao_equipamento.cd_equipamento as m.cd_equipamento)  [linhas est=1 real=11]
+                           |--Nested Loops (Inner Join)  [linhas est=5 real=11]
+                              |--Compute Scalar  [linhas est=1]
+                                 |--Stream Aggregate (Aggregate)  [linhas est=1 real=1]
+                                    |--Table Spool (Lazy Spool)  [linhas est=5 real=11]
+                              |--Table Spool (Lazy Spool)  [linhas est=5 real=11]
+
+======================================================================
+Indices acessados (operador: tabela.indice e chaves usadas no seek):
+  - Index Seek: manutencao_equipamento.ix_manutencao_dt SEEK:(dt_manutencao >= @dt_inicio AND dt_manutencao <= @dt_fim)
+  - Clustered Index Seek: equipamento.pk_equipamento SEEK:(cd_equipamento = manutencao_equipamento.cd_equipamento as m.cd_equipamento)
+
+Resultado (ate 15 linhas):
+nr_ranking | nm_equipamento | cd_patrimonio | qt_manutencoes | qt_corretivas | vl_custo_total | pc_custo_corretivo | pc_do_custo_total | pc_acumulado | vl_aquisicao | pc_custo_sobre_aquisicao
+1 | Esteira Ergometrica Movement RT250 | FF-EQ-0001 | 3 | 1 | 3216.32 | 78.90 | 19.67 | 19.67 | 18900.00 | 17.02
+2 | Eliptico Matrix E30 | FF-EQ-0006 | 2 | 1 | 2631.43 | 88.13 | 16.09 | 35.77 | 21400.00 | 12.30
+3 | Puxador Alto | FF-EQ-0015 | 1 | 1 | 2428.67 | 100.00 | 14.85 | 50.62 | 7600.00 | 31.96
+4 | Supino Reto Articulado | FF-EQ-0013 | 1 | 1 | 2201.56 | 100.00 | 13.46 | 64.08 | 9800.00 | 22.46
+5 | Kit Halteres 1 a 40 kg | FF-EQ-0022 | 1 | 1 | 2159.82 | 100.00 | 13.21 | 77.29 | 14800.00 | 14.59
+6 | Esteira Ergometrica Life Fitness T5 | FF-EQ-0003 | 1 | 1 | 1850.00 | 100.00 | 11.31 | 88.61 | 32500.00 | 5.69
+7 | Crossover Polia Dupla | FF-EQ-0014 | 3 | 1 | 1006.08 | 41.75 | 6.15 | 94.76 | 16400.00 | 6.13
+8 | Glute Machine | FF-EQ-0024 | 1 | 0 | 440.42 | 0.00 | 2.69 | 97.46 | 10800.00 | 4.08
+9 | Panturrilha em Pe | FF-EQ-0023 | 1 | 0 | 192.29 | 0.00 | 1.18 | 98.63 | 6200.00 | 3.10
+10 | Bicicleta Ergometrica Vertical Movement | FF-EQ-0004 | 1 | 0 | 116.02 | 0.00 | 0.71 | 99.34 | 7800.00 | 1.49
+11 | Esteira Ergometrica Movement RT250 II | FF-EQ-0002 | 1 | 0 | 107.72 | 0.00 | 0.66 | 100.00 | 18900.00 | 0.57
+(11 linhas no total)

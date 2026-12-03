@@ -1,0 +1,91 @@
+Plano de execucao REAL (SET STATISTICS XML ON) - pergunta1
+Gerado no SQL Server 2022 apos rodar os scripts da pasta sql/ (carga de dados incluida).
+O arquivo .sqlplan de mesmo nome abre o plano grafico no SSMS (File > Open).
+Formato: operador fisico (operador logico) OBJECT:tabela.indice SEEK:(chaves do indice usadas) [linhas estimadas / reais]
+
+======================================================================
+Instrucao: WITH parcelas_vencidas AS ( SELECT a.cd_aluno, COUNT(*) AS qt_parcelas_vencidas, SUM(p.vl_cobrado) AS vl_em_aberto, MIN(p.dt_vencimento) AS dt_vencimento_mais_antigo FROM pagamento p JOIN assinatura a ON a.cd_assinatura = p.cd_assinatura WHERE p.st_pagamento = 'P' AND p.dt_vencimento < @dt_hoje GROU...
+----------------------------------------------------------------------
+|--Sort  [linhas est=27 real=12]
+   |--Compute Scalar  [linhas est=27 real=12]
+      |--Merge Join (Right Outer Join)  [linhas est=27 real=12]
+         |--Stream Aggregate (Aggregate)  [linhas est=49 real=39]
+            |--Sort  [linhas est=485 real=382]
+               |--Hash Match (Inner Join)  [linhas est=485 real=485]
+                  |--Index Scan OBJECT:assinatura.ix_assinatura_aluno_st  [linhas est=139 real=139]
+                  |--Clustered Index Scan OBJECT:pagamento.pk_pagamento  [linhas est=485 real=485]
+         |--Nested Loops (Inner Join)  [linhas est=27 real=12]
+            |--Table Spool (Lazy Spool)  [linhas est=1 real=2]
+               |--Segment  [linhas est=27 real=12]
+                  |--Sort  [linhas est=27 real=12]
+                     |--Sequence Project (Compute Scalar)  [linhas est=27 real=12]
+                        |--Segment  [linhas est=27 real=12]
+                           |--Segment  [linhas est=27 real=12]
+                              |--Sort  [linhas est=27 real=12]
+                                 |--Nested Loops (Inner Join)  [linhas est=27 real=12]
+                                    |--Compute Scalar  [linhas est=27]
+                                       |--Stream Aggregate (Aggregate)  [linhas est=27 real=12]
+                                          |--Sort  [linhas est=51 real=16]
+                                             |--Nested Loops (Inner Join)  [linhas est=51 real=16]
+                                                |--Index Seek OBJECT:pagamento.ix_pagamento_st_dt_vencimento SEEK:(st_pagamento = 'P' AND dt_vencimento < @dt_hoje)  [linhas est=51 real=16]
+                                                |--Clustered Index Seek OBJECT:assinatura.pk_assinatura SEEK:(cd_assinatura = pagamento.cd_assinatura as p.cd_assinatura)  [linhas est=1 real=16]
+                                    |--Clustered Index Seek OBJECT:pessoa.pk_pessoa SEEK:(cd_pessoa = assinatura.cd_aluno as a.cd_aluno)  [linhas est=1 real=12]
+            |--Nested Loops (Inner Join)  [linhas est=27 real=12]
+               |--Compute Scalar  [linhas est=1]
+                  |--Stream Aggregate (Aggregate)  [linhas est=1 real=1]
+                     |--Table Spool (Lazy Spool)  [linhas est=27 real=12]
+               |--Table Spool (Lazy Spool)  [linhas est=27 real=12]
+
+######################################################################
+Plano em cache da funcao dbo.fn_status_acesso (plano estimado obtido em
+sys.dm_exec_function_stats); a funcao roda uma vez para cada linha do resultado.
+######################################################################
+======================================================================
+Instrucao: (condicao do IF)
+----------------------------------------------------------------------
+|--Compute Scalar  [linhas est=1]
+   |--Nested Loops (Left Semi Join)  [linhas est=1]
+      |--Constant Scan  [linhas est=1]
+      |--Nested Loops (Inner Join)  [linhas est=1]
+         |--Clustered Index Seek OBJECT:aluno.pk_aluno SEEK:(cd_aluno = @cd_aluno)  [linhas est=1]
+         |--Index Seek OBJECT:assinatura.ix_assinatura_aluno_st SEEK:(cd_aluno = @cd_aluno)  [linhas est=1]
+
+======================================================================
+Instrucao: (condicao do IF)
+----------------------------------------------------------------------
+|--Compute Scalar  [linhas est=1]
+   |--Nested Loops (Left Semi Join)  [linhas est=1]
+      |--Constant Scan  [linhas est=1]
+      |--Nested Loops (Inner Join)  [linhas est=1]
+         |--Nested Loops (Inner Join)  [linhas est=4]
+            |--Index Seek OBJECT:assinatura.ix_assinatura_aluno_st SEEK:(cd_aluno = @cd_aluno)  [linhas est=1]
+            |--Index Seek OBJECT:pagamento.uq_pagamento_parcela SEEK:(cd_assinatura = assinatura.cd_assinatura as a.cd_assinatura)  [linhas est=4]
+         |--Clustered Index Seek OBJECT:pagamento.pk_pagamento SEEK:(cd_pagamento = pagamento.cd_pagamento as p.cd_pagamento)  [linhas est=0]
+
+======================================================================
+Indices acessados (operador: tabela.indice e chaves usadas no seek):
+  - Index Scan: assinatura.ix_assinatura_aluno_st
+  - Clustered Index Scan: pagamento.pk_pagamento
+  - Index Seek: pagamento.ix_pagamento_st_dt_vencimento SEEK:(st_pagamento = 'P' AND dt_vencimento < @dt_hoje)
+  - Clustered Index Seek: assinatura.pk_assinatura SEEK:(cd_assinatura = pagamento.cd_assinatura as p.cd_assinatura)
+  - Clustered Index Seek: pessoa.pk_pessoa SEEK:(cd_pessoa = assinatura.cd_aluno as a.cd_aluno)
+  - Clustered Index Seek: aluno.pk_aluno SEEK:(cd_aluno = @cd_aluno)
+  - Index Seek: assinatura.ix_assinatura_aluno_st SEEK:(cd_aluno = @cd_aluno)
+  - Index Seek: pagamento.uq_pagamento_parcela SEEK:(cd_assinatura = assinatura.cd_assinatura as a.cd_assinatura)
+  - Clustered Index Seek: pagamento.pk_pagamento SEEK:(cd_pagamento = pagamento.cd_pagamento as p.cd_pagamento)
+
+Resultado (ate 15 linhas):
+nr_prioridade | nm_aluno | nr_telefone | qt_parcelas_vencidas | vl_em_aberto | pc_do_total_em_aberto | dt_vencimento_mais_antigo | qt_dias_atraso | dt_ultimo_pagamento | ds_situacao_acesso
+1 | Tatiane Dias Cardoso | 48984645060 | 2 | 299.80 | 15.93 | 2026-10-25 | 39 | 2026-09-21 | Bloqueado por inadimplencia
+2 | Tatiane Ferreira De Luca | 48945028316 | 3 | 254.70 | 13.54 | 2026-09-10 | 84 | 2026-08-17 | Bloqueado por inadimplencia
+3 | Carlos Machado Rovaris | 48975555974 | 1 | 194.90 | 10.36 | 2026-11-25 | 8 | 2026-10-25 | Bloqueado por inadimplencia
+4 | Henrique Westphal Freitas | 48928385642 | 1 | 179.90 | 9.56 | 2026-11-06 | 27 | 2026-10-06 | Bloqueado por inadimplencia
+5 | Lucas Machado Oliveira | NULL | 1 | 161.91 | 8.61 | 2026-11-25 | 8 | 2026-10-28 | Bloqueado por inadimplencia
+6 | Nicolas Nascimento Cardoso | 48903703826 | 2 | 159.80 | 8.49 | 2026-09-25 | 69 | 2026-08-30 | Sem plano vigente
+7 | Sabrina Milanez Alves | 48941707536 | 1 | 139.90 | 7.44 | 2026-11-25 | 8 | 2026-11-06 | Bloqueado por inadimplencia
+8 | Leonardo Schmitz Cardoso | 48901879169 | 1 | 114.90 | 6.11 | 2026-11-25 | 8 | 2026-10-28 | Bloqueado por inadimplencia
+9 | Lucas De Luca Alves | 48962701079 | 1 | 109.90 | 5.84 | 2026-11-16 | 17 | 2026-10-16 | Bloqueado por inadimplencia
+10 | Vinicius Alves Carvalho | 48985568983 | 1 | 99.90 | 5.31 | 2026-11-23 | 10 | 2026-10-23 | Bloqueado por inadimplencia
+11 | Eduardo Barbosa Milanez | 48900875475 | 1 | 84.90 | 4.51 | 2026-12-01 | 2 | 2026-11-01 | Liberado (dentro da tolerancia)
+12 | Amanda Lima Rovaris | 4843163499 | 1 | 80.91 | 4.30 | 2026-11-15 | 18 | 2026-10-15 | Bloqueado por inadimplencia
+(12 linhas no total)

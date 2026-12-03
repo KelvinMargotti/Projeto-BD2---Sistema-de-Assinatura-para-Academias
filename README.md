@@ -32,7 +32,7 @@ Versão em PDF (vetorial): [docs/modelo_fisico.pdf](docs/modelo_fisico.pdf)
 |---|---|
 | Dicionário de dados (tabelas, colunas, tipos, constraints e índices) | [docs/dicionario_de_dados.xlsx](docs/dicionario_de_dados.xlsx) |
 | Justificativas: normalização, desnormalização, generalização, N × N, tipos de dado, objetos e índices | [docs/justificativas.md](docs/justificativas.md) |
-| Planos de execução das perguntas de negócio | [planos_execucao/](planos_execucao/) |
+| Planos de execução das perguntas de negócio (`.txt` e `.sqlplan`) | [sql/consultas/planos/](sql/consultas/planos/) |
 
 ## Estrutura do repositório
 
@@ -48,15 +48,15 @@ sql/                        scripts do banco, numerados na ordem de execução
   07_dml_carga_dados.sql      carga de dados de teste (20+ linhas por tabela)
   08_exemplo_sp_...sql        exemplo de uso da procedure (com ROLLBACK)
   09_exemplo_trigger_...sql   exemplo de uso da trigger (com ROLLBACK)
-consultas/                  perguntas de negócio (pergunta1.sql a pergunta6.sql)
+  consultas/                perguntas de negócio (pergunta1.sql a pergunta6.sql)
+    planos/                   planos de execução das perguntas (.txt e .sqlplan)
 crud/                       aplicação CRUD em Python (tabela plano)
-docs/                       modelo físico, dicionário de dados e justificativas
-planos_execucao/            prints dos planos de execução
+docs/                       modelo físico, dicionário de dados, justificativas e tela do CRUD
 ```
 
 ## Como executar
 
-**Opção 1: um arquivo por vez (para a apresentação).** No SSMS, abra a pasta `sql/` e execute os arquivos **na ordem dos números, de 01 a 07**. Depois rode as consultas da pasta `consultas/`, com **Include Actual Execution Plan** (Ctrl + M) ativado para ver o plano.
+**Opção 1: um arquivo por vez (para a apresentação).** No SSMS, abra a pasta `sql/` e execute os arquivos **na ordem dos números, de 01 a 07**. Depois rode as consultas da pasta `sql/consultas/`, com **Include Actual Execution Plan** (Ctrl + M) ativado para ver o plano.
 
 **Opção 2: tudo de uma vez.** Abra `sql/00_executa_tudo.sql`, ative **Query → SQLCMD Mode**, ajuste o caminho da pasta na linha `:setvar` e execute. O script apaga e recria o banco e roda do 01 ao 07.
 
@@ -66,10 +66,10 @@ Para recomeçar do zero manualmente: `USE master; DROP DATABASE futurefit;` e ex
 
 | # | Pergunta | Estruturas | Índice |
 |---|---|---|---|
-| 1 | Quais alunos estão bloqueados por inadimplência, quanto devem e há quantos dias? | CTE, JOIN, function | `ix_pagamento_st_dt_vencimento` |
+| 1 | Quais alunos estão com mensalidades vencidas, quanto devem, há quantos dias e se ainda passam na catraca? | CTE, JOIN, subconsulta, funções de janela, function | `ix_pagamento_st_dt_vencimento` |
 | 2 | Qual a taxa de cancelamento de cada plano e quanto de receita foi perdida? | Stored procedure | `ix_assinatura_dt_inicio` |
-| 3 | Qual a receita líquida mês a mês em 2026, o acumulado no ano e a variação mensal? | CTE, JOIN, funções de janela | `ix_pagamento_st_dt_pagamento` |
-| 4 | Quais equipamentos custaram mais em manutenção que a média nos últimos 12 meses? | Subconsulta, JOIN | `ix_manutencao_dt` |
+| 3 | Qual a receita por mês e tipo de forma de pagamento nos últimos 12 meses, o valor líquido após taxas e a variação mensal? | CTE, JOIN, funções de janela (`SUM OVER`, `LAG`) | `ix_pagamento_st_dt_pagamento` |
+| 4 | Quais equipamentos concentram o custo de manutenção dos últimos 12 meses e quanto é corretivo? | CTE, JOIN, funções de janela (curva ABC) | `ix_manutencao_dt` |
 | 5 | Quais instrutores conseguiram a maior redução média de gordura dos alunos? | CTE, funções de janela, JOIN | `ix_avaliacao_aluno_dt` |
 | 6 | Quais alunos ativos estão há mais de 14 dias sem treinar e quanto de receita está em risco? | Subconsulta (OUTER APPLY), JOIN, function, função de janela | `ix_checkin_aluno_st_entrada` |
 
